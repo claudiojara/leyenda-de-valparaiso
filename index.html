@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La Leyenda de Valparaíso — El Tesoro de los Cerros</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐱</text></svg>">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="game-root">
+
+  <canvas id="screen" width="320" height="180"></canvas>
+
+  <!-- Botón HTML de Álbum (esquina superior derecha, §7.7). En PLAYING/ALBUM. -->
+  <button type="button" id="btn-album" class="boton-album-flotante" aria-label="Álbum del Patrimonio">Álbum</button>
+
+  <!-- Controles táctiles (solo se muestran en pantallas touch, ver CSS) -->
+  <div id="touch-controls">
+    <div id="touch-dpad">
+      <button type="button" class="touch-btn" data-key="up" aria-label="Arriba">▲</button>
+      <button type="button" class="touch-btn" data-key="left" aria-label="Izquierda">◀</button>
+      <button type="button" class="touch-btn" data-key="right" aria-label="Derecha">▶</button>
+      <button type="button" class="touch-btn" data-key="down" aria-label="Abajo">▼</button>
+    </div>
+    <div id="touch-acciones">
+      <button type="button" class="touch-btn touch-btn-album" data-key="album" aria-label="Álbum">Álbum</button>
+      <button type="button" class="touch-btn touch-btn-a" data-key="action" aria-label="Acción">Z</button>
+    </div>
+  </div>
+
+  <!-- Pantalla de título -->
+  <section id="overlay-title" class="overlay overlay-title-fondo">
+    <div class="overlay-caja titulo-caja">
+      <h1 id="titulo-juego-texto">La Leyenda de Valparaíso</h1>
+      <h2 id="titulo-subtitulo-texto">El Tesoro de los Cerros</h2>
+      <p id="titulo-presiona-texto" class="parpadeo">Presiona Z para comenzar</p>
+      <button type="button" id="btn-acerca-de" class="boton-secundario">Acerca de / Créditos</button>
+      <p class="atribucion-foto">Foto de fondo: Julia Sumangil — Wikimedia Commons (CC BY-SA 4.0)</p>
+    </div>
+  </section>
+
+  <!-- Álbum del Patrimonio -->
+  <section id="overlay-album" class="overlay hidden">
+    <div class="overlay-caja album-caja">
+      <h2>Álbum del Patrimonio</h2>
+      <div id="album-grid"></div>
+      <button type="button" id="album-close" class="boton-secundario">Cerrar (Esc)</button>
+    </div>
+  </section>
+
+  <!-- Pantalla final -->
+  <section id="overlay-final" class="overlay hidden">
+    <div class="overlay-caja final-caja">
+      <h2>¡La niebla se disipó!</h2>
+      <p>Valparaíso volvió a recordar quién es, gracias a vos.</p>
+      <button type="button" id="btn-ver-creditos" class="boton-secundario">Ver créditos</button>
+    </div>
+  </section>
+
+  <!-- Créditos -->
+  <section id="overlay-credits" class="overlay hidden">
+    <div class="overlay-caja creditos-caja">
+      <h2>Créditos</h2>
+      <p>Tarea de Tecnología — 8º básico. Sprites y código 100% originales.</p>
+      <p>Inspirado estéticamente en juegos clásicos de Game Boy; ningún asset de Nintendo fue usado.</p>
+      <p>Valparaíso, Patrimonio de la Humanidad UNESCO desde 2003.</p>
+      <div id="creditos-equipo"></div>
+      <h3>Atribución de fotografías</h3>
+      <div id="creditos-fotos"></div>
+      <button type="button" id="btn-creditos-cerrar" class="boton-secundario">Volver</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- Orden EXACTO de carga (doc §0): cada archivo expone un global, ninguno
+     ejecuta lógica salvo game.js, que arranca el juego en window.onload. -->
+<script src="js/palette.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/content.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

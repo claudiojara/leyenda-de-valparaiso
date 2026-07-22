@@ -1,0 +1,359 @@
+/* css/styles.css
+   Estética Game Boy / consola retro para "La Leyenda de Valparaíso".
+   Contrato: docs/plan/diseno-juego.md §7
+   Sin webfonts externas: font stack monospace del sistema. */
+
+:root{
+  /* Paleta duplicada como custom properties (debe coincidir con PALETTE.colors) */
+  --c0:#0f1a2b; --c1:#3b3b58; --c2:#8a8fa3; --c3:#f4d35e;
+  --c4:#e8a0b4; --c5:#5bc8c2; --c6:#c8482f; --c7:#e9ede4;
+  --c8:#4f8f4a; --c9:#e07a3c; --ca:#2f6d8c; --cb:#7ec8e3;
+  --cc:#8a5a3b; --cd:#2c6b3f; --ce:#b8b8c8; --cf:#6b4a2f;
+
+  --fuente-retro: "Courier New", "DejaVu Sans Mono", monospace;
+  --carcasa: #1a1a24;
+  --carcasa-borde: #0c0c12;
+}
+
+*{ box-sizing: border-box; }
+
+html, body{
+  margin:0; padding:0; height:100%;
+  background: var(--carcasa);
+  overflow-x: hidden;
+  font-family: var(--fuente-retro);
+  color: var(--c7);
+}
+
+/* -------------------------------------------------------------------- */
+/* Marco tipo consola                                                    */
+/* -------------------------------------------------------------------- */
+#game-root{
+  min-height: 100vh;
+  display:flex;
+  flex-direction: column;
+  align-items:center;
+  justify-content:center;
+  gap: 10px;
+  padding: 12px;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% -10%, #2a2a3a 0%, var(--carcasa) 65%);
+}
+
+#screen{
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  width: min(96vw, calc(96vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  height: auto;
+  display:block;
+  margin: 0 auto;
+  background: var(--c0);
+  border-radius: 10px;
+  /* Marco tipo "Link's Awakening": aro verde GB + carcasa oscura + sombra
+     interior sutil que da profundidad sin costar nada en runtime (solo CSS). */
+  border: 4px solid var(--carcasa-borde);
+  box-shadow:
+    0 0 0 3px var(--c8),
+    0 0 0 6px #3a3a4a,
+    inset 0 0 18px #000000b3,
+    0 12px 30px #00000080;
+}
+
+/* -------------------------------------------------------------------- */
+/* Overlays HTML (título, álbum, final, créditos)                       */
+/* -------------------------------------------------------------------- */
+.overlay{
+  position: fixed;
+  inset: 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: #0f1a2bdd;
+  padding: 16px;
+  z-index: 10;
+}
+.overlay.hidden{ display:none; }
+
+.overlay-caja{
+  background: var(--c0);
+  border: 3px solid var(--c7);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 3px var(--c1);
+  padding: 20px 24px;
+  max-width: 720px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.overlay-caja h1, .overlay-caja h2, .overlay-caja h3{
+  margin: 0.3em 0;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.overlay-caja h1{ color: var(--c3); font-size: 1.6rem; }
+.overlay-caja h2{ color: var(--cb); font-size: 1.1rem; }
+.overlay-caja p{ line-height: 1.5; }
+
+.boton-secundario{
+  font-family: var(--fuente-retro);
+  background: var(--c1);
+  color: var(--c7);
+  border: 2px solid var(--c7);
+  border-radius: 4px;
+  padding: 8px 16px;
+  margin-top: 12px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+.boton-secundario:hover,
+.boton-secundario:focus{
+  background: var(--c6);
+  outline: none;
+}
+.boton-secundario:active{ transform: translateY(1px); }
+
+/* Título ------------------------------------------------------------- */
+/* Foto real de los cerros de Valparaíso como fondo (CC BY-SA 4.0, ver
+   atribución en el propio overlay y en docs/plan/imagenes.md). Overlay
+   oscuro en degradé para que el texto siga contrastando bien encima. */
+.overlay-title-fondo{
+  background:
+    linear-gradient(180deg, rgba(15,26,43,0.45) 0%, rgba(15,26,43,0.82) 100%),
+    url("../assets/patrimonio/panoramica.jpg") center 55% / cover no-repeat;
+}
+
+.titulo-caja{
+  border-color: var(--c3);
+  /* Panel semi-transparente: se sigue viendo un poco de la foto detrás,
+     pero el texto queda perfectamente legible. */
+  background: rgba(15, 26, 43, 0.88);
+  box-shadow:
+    inset 0 0 0 3px var(--c1),
+    0 0 0 3px var(--carcasa-borde),
+    0 8px 24px #00000080;
+}
+
+.atribucion-foto{
+  margin-top: 14px !important;
+  font-size: 0.62rem !important;
+  line-height: 1.4 !important;
+  opacity: 0.65;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.parpadeo{ animation: parpadeo 1.1s steps(1) infinite; color: var(--c7); }
+@keyframes parpadeo{
+  0%, 49%{ opacity: 1; }
+  50%, 100%{ opacity: 0; }
+}
+
+/* Álbum del Patrimonio ------------------------------------------------ */
+.album-caja{ max-width: 900px; }
+
+#album-grid{
+  display:grid;
+  grid-template-columns: repeat(4, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.album-card{
+  background: var(--c1);
+  border: 2px solid var(--c2);
+  border-radius: 6px;
+  padding: 8px;
+  /* Alto fijo (con tope responsivo) para que la grilla 4x2 quede prolija
+     tanto en notebook como en data show, y para poder scrollear el texto
+     largo SIN que se desborde por fuera de la carta (bug reportado). */
+  height: clamp(215px, 32vh, 262px);
+  overflow: hidden;
+  display:flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  font-size: 0.72rem;
+  position: relative;
+}
+
+/* La foto/silueta usa un alto FIJO (no atado al ancho de la carta): así el
+   presupuesto vertical que queda para el texto + "sabías que" es siempre
+   predecible, sin importar cuán angosta sea la columna de la grilla. */
+.album-card .album-foto{
+  width: 100%;
+  flex: 0 0 auto;
+  height: 76px;
+  object-fit: cover;
+  image-rendering: auto;
+  border-radius: 3px;
+  border: 1px solid var(--c0);
+}
+
+.album-card .album-silueta{
+  width: 100%;
+  flex: 0 0 auto;
+  height: 76px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: repeating-linear-gradient(45deg, #10101a, #10101a 6px, #1a1a28 6px, #1a1a28 12px);
+  color: var(--c2);
+  font-size: 1.6rem;
+  border-radius: 3px;
+  border: 1px solid var(--c0);
+}
+
+.album-card .album-titulo{
+  flex: 0 0 auto;
+  font-weight: bold;
+  color: var(--c3);
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.album-card .album-texto{
+  color: var(--c7);
+  opacity: 0.5;
+  /* Texto largo: scroll interno propio en vez de cortarse o desbordar.
+     min-height asegura que SIEMPRE queden un par de líneas visibles antes
+     de la cajita de "sabías que", incluso en cartas muy bajas. */
+  flex: 1 1 auto;
+  min-height: 34px;
+  overflow-y: auto;
+  font-size: 0.64rem;
+  line-height: 1.35;
+  padding-right: 2px;
+}
+
+/* Cajita "dato freak" amarilla: SIEMPRE visible y destacada, nunca se corta. */
+.album-card .album-sabias{
+  flex: 0 0 auto;
+  color: var(--c0);
+  opacity: 0.5;
+  background: var(--c3);
+  border: 1px solid var(--c9);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 0.6rem;
+  line-height: 1.3;
+  font-weight: bold;
+  max-height: min(34%, 56px);
+  overflow-y: auto;
+}
+
+.album-card.encontrado .album-silueta{ display:none; }
+.album-card:not(.encontrado) .album-foto{ display:none !important; }
+.album-card:not(.encontrado) .album-titulo,
+.album-card:not(.encontrado) .album-texto,
+.album-card:not(.encontrado) .album-sabias{ visibility: hidden; }
+.album-card.encontrado .album-texto,
+.album-card.encontrado .album-sabias{ opacity: 1; }
+.album-card.encontrado{ border-color: var(--c3); }
+
+/* Créditos ------------------------------------------------------------- */
+#creditos-fotos p{
+  font-size: 0.8rem;
+  margin: 4px 0;
+  color: var(--c7);
+  opacity: 0.85;
+  text-align: left;
+}
+
+/* -------------------------------------------------------------------- */
+/* HUD in-canvas: no hay HUD HTML (§6.12 decisión: HUD dentro del canvas) */
+/* -------------------------------------------------------------------- */
+
+.boton-album-flotante{
+  position: absolute;
+  top: max(14px, calc(50vh - min(48vh, calc(48vw * 9 / 16)) - 4px));
+  right: max(14px, calc(50vw - min(48vw, calc(48vh * 16 / 9)) - 4px));
+  font-family: var(--fuente-retro);
+  background: var(--c1);
+  color: var(--c7);
+  border: 2px solid var(--c7);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  z-index: 5;
+}
+.boton-album-flotante:hover,
+.boton-album-flotante:focus{ background: var(--c6); outline: none; }
+
+/* -------------------------------------------------------------------- */
+/* Controles táctiles                                                    */
+/* -------------------------------------------------------------------- */
+#touch-controls{
+  display:none;
+  width: 100%;
+  max-width: 480px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  touch-action: none;
+  user-select: none;
+}
+
+@media (pointer: coarse){
+  #touch-controls{ display:flex; }
+}
+
+#touch-dpad{
+  display:grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(2, 44px);
+  gap: 4px;
+}
+#touch-dpad button[data-key="up"]{ grid-column: 2; grid-row: 1; }
+#touch-dpad button[data-key="left"]{ grid-column: 1; grid-row: 2; }
+#touch-dpad button[data-key="right"]{ grid-column: 3; grid-row: 2; }
+#touch-dpad button[data-key="down"]{ grid-column: 2; grid-row: 2; }
+
+#touch-acciones{
+  display:flex;
+  gap: 8px;
+  align-items:center;
+}
+
+.touch-btn{
+  font-family: var(--fuente-retro);
+  background: var(--c1);
+  color: var(--c7);
+  border: 2px solid var(--c7);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  touch-action: none;
+}
+.touch-btn-a{
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--c6);
+  font-size: 1.1rem;
+}
+.touch-btn-album{
+  padding: 8px 10px;
+}
+
+/* -------------------------------------------------------------------- */
+/* Responsive básico                                                     */
+/* -------------------------------------------------------------------- */
+@media (max-width: 480px){
+  #album-grid{ grid-template-columns: repeat(2, 1fr); }
+  .overlay-caja{ padding: 14px 16px; }
+  .overlay-caja h1{ font-size: 1.2rem; }
+}
+
+@media (prefers-color-scheme: light){
+  /* El juego mantiene look GB oscuro siempre: es una decisión estética,
+     no de accesibilidad de sistema (consistente con "carcasa de consola"). */
+  html, body{ background: var(--carcasa); }
+}
